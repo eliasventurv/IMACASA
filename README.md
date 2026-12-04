@@ -92,8 +92,8 @@ flowchart LR
 | Integrante | Parte |
 |---|---|
 | Lilly Flores | Dataset y entrenamiento del modelo (`Modelo/`) |
-| [completar] | Servicio en Docker, API, CI e interfaz (`ParteDocker/`) |
-| [completar] | Informe, plan de implementación y presupuesto |
+| Elias Ventura | Servicio en Docker, API, CI e interfaz (`ParteDocker/`) |
+| Andrés Aviles | Informe, plan de implementación y presupuesto |
 
 ## Licencia
 
