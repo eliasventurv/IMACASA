@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMACASA Vision · PC10</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">IMACASA</span>
+      <span class="brand-sub">Vision · PC10 Montaje</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="healthBadge" class="badge badge-neutral">API: verificando…</span>
+      <a class="link" href="/docs" target="_blank" rel="noopener">API docs</a>
+      <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel-login" id="loginPanel">
+      <div class="login-mark">IV</div>
+      <h1>Inspección visual asistida por IA</h1>
+      <p class="muted">Acceso de demostración. Las credenciales se configuran en <code>.env</code>.</p>
+      <form id="loginForm" class="form">
+        <label for="user">Usuario</label>
+        <input id="user" autocomplete="username" required>
+        <label for="pass">Contraseña</label>
+        <input id="pass" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary">Conectar</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="workspace hidden" id="workspace">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Nueva inspección</h2>
+          <span class="pill" id="modelPill">modelo v1</span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input id="fileInput" type="file" accept="image/*" hidden>
+          <p><strong>Arrastra una foto</strong> o
+            <button type="button" class="btn btn-link" id="browseBtn">selecciona un archivo</button>
+          </p>
+          <p class="muted small">JPG/PNG · máximo 10 MB · foto completa del machete</p>
+        </div>
+
+        <div class="sample-row">
+          <button class="btn btn-ghost" type="button" data-sample="defecto_remache_mal_prensado.jpg"
+                  title="Remaches mal prensados: el modelo debe marcar DEFECTO.">
+            Ejemplo: DEFECTO
+          </button>
+          <button class="btn btn-ghost" type="button" data-sample="ok_machete_sin_defecto.jpg"
+                  title="Machete sin defecto: el modelo debe marcar OK.">
+            Ejemplo: OK
+          </button>
+          <button class="btn btn-ghost" type="button" data-sample="falla_abertura_mango_plastico.jpg"
+                  title="Falla conocida: el modelo no detecta la abertura del mango plástico.">
+            Ejemplo: falla conocida
+          </button>
+        </div>
+
+        <div class="image-wrap hidden" id="imageWrap">
+          <img id="preview" alt="Machete a inspeccionar">
+          <canvas id="overlay"></canvas>
+        </div>
+
+        <div class="actions">
+          <button id="analyzeBtn" class="btn btn-primary" type="button" disabled>Analizar imagen</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button" disabled>Nueva inspección</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Resultado</h2>
+          <span class="pill" id="modePill">modo b</span>
+        </div>
+
+        <div id="resultEmpty" class="empty">Aún no hay una inspección.</div>
+
+        <div id="resultCard" class="hidden">
+          <div class="verdict" id="verdict">—</div>
+          <div class="metrics">
+            <div><span class="metric-label">Confianza</span><span id="confidence" class="metric-value">—</span></div>
+            <div><span class="metric-label">Detecciones</span><span id="detectionsCount" class="metric-value">—</span></div>
+            <div><span class="metric-label">Tiempo</span><span id="inferenceMs" class="metric-value">—</span></div>
+            <div><span class="metric-label">Tamaño</span><span id="imageSize" class="metric-value">—</span></div>
+          </div>
+
+          <div id="warning" class="warning hidden">
+            Revise el mango completo. Las cajas pueden no marcar todos los remaches malos de la pieza.
+          </div>
+
+          <details class="json-details">
+            <summary>Ver respuesta JSON</summary>
+            <pre id="jsonOutput"></pre>
+          </details>
+
+          <button id="downloadBtn" class="btn btn-ghost" type="button">Descargar JSON</button>
+        </div>
+      </div>
+
+      <aside class="panel panel-info">
+        <h2>Modelo y límites</h2>
+        <dl id="modelInfo" class="info-list"></dl>
+
+        <div class="callout">
+          <strong>Detecta:</strong> remaches mal prensados en mangos de madera
+          (86 % en validación cruzada, 0 falsas alarmas).
+        </div>
+        <div class="callout callout-warn">
+          <strong>No detecta:</strong> abertura de mango plástico, orificios vacíos
+          ni desvío de mango. Son límites documentados del demo.
+        </div>
+        <p class="muted small">
+          Con DEFECTO, el operario debe revisar el mango completo. El modelo puede
+          omitir remaches de una misma pieza.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">IMACASA Vision · Estación PC10 · Demo académico</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

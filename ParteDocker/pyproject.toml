@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["model", "samples", "logs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# B008: Depends()/File() en defaults es el idioma oficial de FastAPI.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# conftest fija variables de entorno antes de importar la app.
+"tests/conftest.py" = ["E402"]
+# Código del modelo entregado por el equipo de visión: se conserva tal cual.
+"app/inference/inferencia.py" = ["RUF002", "RUF005", "E501", "B905"]
+
+[tool.ruff.format]
+# No reformatear el archivo del modelo entregado.
+exclude = ["app/inference/inferencia.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

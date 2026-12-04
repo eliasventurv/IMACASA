@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Entornos / secretos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs locales (no versionar)
+logs/*
+!logs/.gitkeep
+
+# El modelo v1 y los samples SÍ se versionan (20 MB y 5 MB).
+# No agregar model/ ni samples/ a este archivo.

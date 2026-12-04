@@ -1,0 +1,25 @@
+services:
+  inference-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parte-docker-inference-api
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      MODEL_PATH: /app/model/best.pt
+      MODEL_CONFIG_PATH: /app/model/model_config.json
+    volumes:
+      # Modelo v1 en solo lectura; reemplazar best.pt + model_config.json para actualizar.
+      - ./model:/app/model:ro
+      # Logs de predicciones para trazabilidad y monitoreo.
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s

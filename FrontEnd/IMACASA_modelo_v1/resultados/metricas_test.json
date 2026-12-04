@@ -1,0 +1,14 @@
+{
+  "umbral": 0.45,
+  "val": {},
+  "test": {
+    "TP": 1,
+    "FN": 2,
+    "FP": 0,
+    "TN": 19,
+    "precision": 1.0,
+    "recall": 0.333,
+    "f1": 0.5,
+    "accuracy": 0.909
+  }
+}

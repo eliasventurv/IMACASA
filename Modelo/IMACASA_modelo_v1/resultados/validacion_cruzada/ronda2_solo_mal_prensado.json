@@ -1,0 +1,55 @@
+{
+  "por_fold": [
+    {
+      "fold": 1,
+      "epocas": 60,
+      "mejor": 60,
+      "P": 0.15397,
+      "R": 0.08333,
+      "mAP50_B": 0.05944,
+      "mAP50_M": 0.06763,
+      "auc_por_foto": 0.608
+    },
+    {
+      "fold": 2,
+      "epocas": 60,
+      "mejor": 60,
+      "P": 0.78166,
+      "R": 0.8,
+      "mAP50_B": 0.775,
+      "mAP50_M": 0.775,
+      "auc_por_foto": 0.969
+    },
+    {
+      "fold": 3,
+      "epocas": 60,
+      "mejor": 60,
+      "P": 0.73709,
+      "R": 1.0,
+      "mAP50_B": 0.90425,
+      "mAP50_M": 0.984,
+      "auc_por_foto": 1.0
+    },
+    {
+      "fold": 4,
+      "epocas": 60,
+      "mejor": 60,
+      "P": 0.0,
+      "R": 0.0,
+      "mAP50_B": 0.0,
+      "mAP50_M": 0.0,
+      "auc_por_foto": 0.45
+    }
+  ],
+  "auc_por_foto": 0.759,
+  "mejor_f1_por_foto": {
+    "umbral": 0.7966,
+    "TP": 6,
+    "FP": 0,
+    "FN": 9,
+    "TN": 104,
+    "F1": 0.571,
+    "precision": 1.0,
+    "recall": 0.4
+  }
+}

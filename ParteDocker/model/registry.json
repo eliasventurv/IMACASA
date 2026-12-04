@@ -1,0 +1,47 @@
+{
+  "registry_version": "1.0",
+  "production": "v1",
+  "models": [
+    {
+      "model_version": "v1",
+      "status": "production",
+      "created_at": "2026-12-03",
+      "weights": "model/best.pt",
+      "weights_sha256": "8af5018f8835a7e6fa3fb918240641c0d152c545b8e11f87c04666de8285cab5",
+      "config": "model/model_config.json",
+      "config_sha256": "fa1ee2dac07ed8ec6903997e726e0be7980f8684d2a6241fb224acb6147c982d",
+      "base_model": "yolo11s-seg.pt",
+      "mode": "b",
+      "imgsz": 1600,
+      "conf_threshold": 0.45,
+      "data_version": "MachetIA 2 v3 (Roboflow), solo mal_prensado",
+      "framework": {
+        "name": "ultralytics",
+        "version": "8.4.177",
+        "runtime": "torch-cpu"
+      },
+      "metrics": {
+        "test_por_foto": {
+          "TP": 1,
+          "FN": 2,
+          "FP": 0,
+          "TN": 19,
+          "precision": 1.0,
+          "recall": 0.333,
+          "f1": 0.5,
+          "accuracy": 0.909
+        },
+        "test_map50_cajas": 0.595,
+        "test_map50_mascaras": 0.595,
+        "cross_validation_auc": 0.82,
+        "metal_rivets_recall": "6/7",
+        "false_alarms_ok": "0/104"
+      },
+      "known_failures": [
+        "abertura de mango plástico (falso negativo documentado)",
+        "orificios vacíos",
+        "desvío de mango"
+      ]
+    }
+  ]
+}

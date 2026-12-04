@@ -1,0 +1,11 @@
+# Dependencias de ejecución del servicio de inferencia.
+# torch y torchvision se instalan aparte desde el índice CPU en el Dockerfile
+# para no arrastrar las ruedas CUDA (~2 GB extra).
+
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9,<1.0
+pydantic>=2.7,<3.0
+Pillow>=10.0,<12.0
+numpy>=1.26,<3.0
+ultralytics==8.4.177
