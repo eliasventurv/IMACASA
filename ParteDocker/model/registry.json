@@ -9,7 +9,7 @@
       "weights": "model/best.pt",
       "weights_sha256": "8af5018f8835a7e6fa3fb918240641c0d152c545b8e11f87c04666de8285cab5",
       "config": "model/model_config.json",
-      "config_sha256": "fa1ee2dac07ed8ec6903997e726e0be7980f8684d2a6241fb224acb6147c982d",
+      "config_sha256": "46f474a66125f3076cac85c2b583af7d4bfbedb57ee58d6938a2552f2bfd9ee1",
       "base_model": "yolo11s-seg.pt",
       "mode": "b",
       "imgsz": 1600,

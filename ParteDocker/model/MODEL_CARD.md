@@ -16,7 +16,7 @@
 | Entrenado | 2026-12-03 |
 | Pesos | `model/best.pt` (20 MB) |
 | SHA256 de `best.pt` | `8af5018f8835a7e6fa3fb918240641c0d152c545b8e11f87c04666de8285cab5` |
-| SHA256 de `model_config.json` | `fa1ee2dac07ed8ec6903997e726e0be7980f8684d2a6241fb224acb6147c982d` |
+| SHA256 de `model_config.json` | `46f474a66125f3076cac85c2b583af7d4bfbedb57ee58d6938a2552f2bfd9ee1` |
 | Runtime | Ultralytics `8.4.177`, PyTorch CPU |
 | Licencia del framework | Ultralytics AGPL-3.0 (evaluar licencia comercial si IMACASA lo requiere) |
 
