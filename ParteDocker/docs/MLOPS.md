@@ -23,7 +23,7 @@ modelo de visión, y cómo se reentrena sin romper la API.
 | Config | `model/model_config.json` | Se versiona y **no se edita a mano**. |
 | Ficha | `model/MODEL_CARD.md` | Se actualiza con cada versión. |
 | Registro | `model/registry.json` | Versión en producción, hashes SHA256, métricas. |
-| Datos | `data_version` en el config | Identifica el snapshot de Roboflow. |
+| Datos | `Modelo/datos/manifest_MachetIA2_v3.csv` | SHA-256 de cada imagen y etiqueta + split + machete. La huella del manifiesto (`MachetIA2-v3@fadbca7f0b37`) queda en el registro. |
 | Código | Git (commit + tag `model-v1`) | Tag por versión desplegada. |
 
 ### Procedimiento para publicar `v2`
@@ -38,22 +38,34 @@ modelo de visión, y cómo se reentrena sin romper la API.
 6. Desplegar en staging y comparar contra producción (champion/challenger).
 7. Promover a `production` y actualizar el registro.
 
-> Nota: el `.pt` de 20 MB cabe en Git. Si el equipo crece a varios modelos,
-> migrar a **DVC** (remote en MinIO/S3) o a un registry (MLflow) y dejar en Git
-> solo el `registry.json` con los hashes.
+### De un veredicto a sus versiones
+
+1. La línea del log (`logs/predictions.jsonl`) trae `model_version`, `data_version`,
+   `conf_threshold` y el `image_sha256` de la foto.
+2. `model/registry.json` traduce `model_version` a los hashes exactos de `best.pt` y
+   `model_config.json` y a la huella del manifiesto de datos.
+3. El manifiesto lista cada imagen y etiqueta con su hash y su split.
+
+`tests/test_registry.py` corre en CI y falla si los pesos, la config o el manifiesto
+cambian sin actualizar el registro.
+
+> **Por qué no DVC/MLflow todavía:** con 141 fotos, un modelo de 20 MB y un solo
+> equipo, un manifiesto de hashes + `registry.json` en Git da la misma garantía
+> (dado un veredicto, qué datos y qué modelo) sin servidores extra. En el piloto,
+> con miles de fotos, se migra a **DVC** con remote en el servidor de planta
+> (los mismos hashes pasan a ser los `.dvc`) y a **MLflow Model Registry** para
+> los stages `staging`/`production`.
 
 ## 3. Integración continua (CI)
 
-`.github/workflows/ci.yml` ejecuta en cada push/PR:
+`.github/workflows/ci.yml` (en la raíz del repo, corre con `working-directory: ParteDocker`) ejecuta en cada push/PR:
 
 1. `ruff check` y `ruff format --check`.
-2. `pytest`: contrato HTTP (`/health`, auth, `/predict`, 400/413/422) y regresión
-   del modelo contra `samples/resultados_esperados.json`.
+2. `pytest`: contrato HTTP (`/health`, auth, `/predict`, 400/413/422), regresión
+   del modelo contra `samples/resultados_esperados.json`, coherencia del registro
+   de modelos (hashes) y zona gris del log.
 3. Build de la imagen Docker con cache de GitHub Actions.
 4. Smoke test: levanta el contenedor y espera `/health`.
-
-Si el repositorio no tiene `ParteDocker/` como raíz, ajustar `working-directory`
-en el workflow.
 
 ## 4. Despliegue
 
@@ -93,11 +105,20 @@ Cada predicción se agrega a `logs/predictions.jsonl`:
 ```json
 {"timestamp":"2026-12-03T21:00:00+00:00","verdict":"DEFECTO","confidence":0.8262,
  "detections_count":2,"image_size":[4080,2296],"inference_ms":416.0,
- "model_version":"v1","data_version":"MachetIA 2 v3 (Roboflow), solo mal_prensado"}
+ "model_version":"v1","data_version":"MachetIA 2 v3 (Roboflow), solo mal_prensado",
+ "conf_threshold":0.45,"image_sha256":"…","max_score":0.8262,"revision_manual":false}
 ```
 
-`GET /stats` (con auth) devuelve totales, proporción OK/DEFECTO, confianza media,
-latencia media y último timestamp.
+`GET /stats` (con auth) devuelve totales, OK/DEFECTO, **piezas enviadas a revisión
+manual**, confianza media, latencia media y último timestamp.
+
+### Zona gris (revisión manual)
+
+En validación cruzada las fotos OK nunca pasaron de un score de 0.33 y los remaches
+detectados quedaron en 0.58 o más. Si una foto sale OK pero su score máximo está
+entre `REVIEW_THRESHOLD` (0.20) y el umbral (0.45), el log la marca con
+`revision_manual: true` para que QA la revise. El veredicto y el contrato de
+`/predict` no cambian.
 
 ### Señales de alarma
 
@@ -106,6 +127,7 @@ latencia media y último timestamp.
 | Latencia p95 | > 2 s en CPU | Revisar carga / tamaño de imagen |
 | Tasa de DEFECTO | Cambio > 2× vs. línea base | Revisar cámara, iluminación o modelo |
 | Confianza media | Caída sostenida | Posible drift de dominio |
+| Revisión manual | > 5 % de las piezas | El modelo duda más de lo normal: auditar |
 | Errores 5xx | > 1 % | Revisar logs del contenedor |
 
 ### Deriva (drift)
@@ -138,15 +160,29 @@ latencia media y último timestamp.
    alarmas.
 6. **Evaluar** con el set de test reservado y con los samples de contrato.
 7. **Registrar** versión, hashes y métricas en `model/registry.json`.
-8. **Champion/challenger**: el modelo nuevo corre en sombra sobre el mismo
-   tráfico; se compara contra producción antes de promover.
+8. **Champion/challenger**: el modelo nuevo se evalúa en el **test fijo** y corre en
+   sombra sobre el mismo tráfico; se compara contra producción antes de promover.
+   Regla (`acceptance_gate` en `registry.json`): reemplaza al champion solo si mejora
+   el recall por foto sin aumentar FP en el test fijo y no empeora el AUC de la
+   validación cruzada por machete.
 9. **Promover** con el procedimiento de la sección 2 y monitorear 48 h.
+
+### Ejemplo real de la compuerta: v1 vs v1.1
+
+| | v1 (champion) | v1.1 (challenger) |
+|---|---|---|
+| Cambio | — | Sin 6 fotos dudosas + umbral de cajas 0.20 |
+| Test fijo TP/FN/FP/TN | 1/2/0/19 | 1/2/0/19 |
+| Score del remache malo | 0.85 | 0.87 |
+
+**Decisión: se mantiene v1.** El challenger no mejora de forma medible. Queda en el
+registro como `rejected_challenger` con sus hashes, listo para reevaluarse.
 
 ### Datos necesarios (resumen)
 
-La estimación detallada está en `docs/ESTIMACION_DATOS.md` (se completa en el
-reporte). Regla práctica: ~150 fotos etiquetadas por clase de defecto y por
-condición de iluminación, con al menos 30 machetes físicos distintos en test.
+La estimación por defecto está en `docs/ESTIMACION_DATOS.md`. Lo que manda es el
+número de **machetes físicos distintos** por tipo de defecto, no el de fotos:
+≈ 1 175 machetes (≈ 2 300 fotos) para los cuatro defectos de PC10.
 
 ## 7. Seguridad y cumplimiento
 

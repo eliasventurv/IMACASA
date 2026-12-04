@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="720" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700">Estación de inspección asistida por IA — PC10 (montaje)</text>
+  <text x="600" y="58" text-anchor="middle" fill="#555">Cabina fija junto a la mesa de montaje: QA coloca el machete recién remachado, recibe el veredicto en 1–2 s y decide</text>
+
+  <!-- Cabina -->
+  <rect x="60" y="90" width="520" height="400" rx="10" fill="#f4f6f8" stroke="#333" stroke-dasharray="8 5" stroke-width="2"/>
+  <text x="76" y="114" font-weight="700">Cabina opaca (lámina + cortina frontal)</text>
+  <text x="76" y="132" fill="#555" font-size="12">Aísla luz de la nave, polvo del lijado y calor de las forjas</text>
+
+  <rect x="230" y="150" width="180" height="46" rx="6" fill="#dbe7ff" stroke="#2b59c3"/>
+  <text x="320" y="170" text-anchor="middle" font-weight="600">Cámara global shutter</text>
+  <text x="320" y="187" text-anchor="middle" font-size="12">cenital, enfoque y exposición fijos</text>
+  <line x1="320" y1="196" x2="320" y2="352" stroke="#2b59c3" stroke-width="2" marker-end="url(#f)"/>
+
+  <rect x="90" y="210" width="34" height="170" fill="#fff6c8" stroke="#b39500"/>
+  <text x="112" y="295" text-anchor="middle" font-size="12" transform="rotate(-90 112 295)">Luz difusa (domo)</text>
+  <rect x="516" y="210" width="34" height="170" fill="#fff6c8" stroke="#b39500"/>
+  <text x="538" y="295" text-anchor="middle" font-size="12" transform="rotate(-90 538 295)">Luz rasante (abertura)</text>
+
+  <path d="M170,370 L470,370 L455,352 L185,352 z" fill="#c9ccd1" stroke="#333"/>
+  <text x="320" y="366" text-anchor="middle" font-size="12">Machete</text>
+  <rect x="160" y="372" width="320" height="34" fill="#e9e9e9" stroke="#333"/>
+  <text x="320" y="394" text-anchor="middle" font-size="12">Cuna con tope + regla de escala + código del machete</text>
+
+  <text x="320" y="436" text-anchor="middle" font-size="12" fill="#555">2 vistas por pieza (cara A y B de la cacha); pedal o botón dispara la captura</text>
+  <text x="320" y="456" text-anchor="middle" font-size="12" fill="#555">Sensor de temperatura: si sale de rango, la estación muestra "NO EVALUADO"</text>
+
+  <!-- Operador -->
+  <circle cx="30" cy="560" r="24" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="30" y="565" text-anchor="middle" font-weight="700">QA</text>
+  <path d="M54,550 C120,520 150,450 175,410" fill="none" stroke="#333" stroke-width="2" marker-end="url(#f)"/>
+  <text x="70" y="610" font-size="12">Operador de QA de PC10</text>
+  <text x="70" y="627" font-size="12">coloca la pieza, mira el monitor</text>
+  <text x="70" y="644" font-size="12">y confirma OK / DEFECTO</text>
+
+  <!-- Edge -->
+  <rect x="680" y="150" width="240" height="110" rx="8" fill="#ddf5e3" stroke="#2f8f4e" stroke-width="2"/>
+  <text x="800" y="176" text-anchor="middle" font-weight="700">Nodo edge (mini PC)</text>
+  <text x="800" y="198" text-anchor="middle" font-family="Consolas, monospace" font-size="13">Docker: POST /predict</text>
+  <text x="800" y="218" text-anchor="middle" font-size="12">YOLO11s-seg v1 en CPU (~0.4 s)</text>
+  <text x="800" y="238" text-anchor="middle" font-size="12">gabinete IP, fuera de la zona de polvo, UPS</text>
+  <path d="M410,170 C520,150 600,170 680,190" fill="none" stroke="#333" stroke-width="2" marker-end="url(#f)"/>
+  <text x="630" y="146" text-anchor="middle" font-size="12">imagen (USB)</text>
+
+  <!-- Monitor -->
+  <rect x="680" y="330" width="240" height="120" rx="8" fill="#22262b" stroke="#000"/>
+  <text x="800" y="362" text-anchor="middle" fill="#fff" font-weight="700" font-size="18">DEFECTO</text>
+  <rect x="740" y="374" width="44" height="30" fill="none" stroke="#ff5a5a" stroke-width="2"/>
+  <rect x="800" y="380" width="36" height="24" fill="none" stroke="#ff5a5a" stroke-width="2"/>
+  <text x="800" y="426" text-anchor="middle" fill="#ddd" font-size="12">foto + cajas + "Revise el mango completo"</text>
+  <text x="800" y="442" text-anchor="middle" fill="#ddd" font-size="12">botones grandes: Confirmar / Corregir</text>
+  <line x1="800" y1="260" x2="800" y2="328" stroke="#333" stroke-width="2" marker-end="url(#f)"/>
+  <text x="812" y="300" font-size="12">veredicto JSON</text>
+  <path d="M680,420 C560,520 300,560 60,560" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#f)"/>
+  <text x="250" y="600" font-size="12" fill="#555">monitor a la altura de los ojos,</text>
+  <text x="250" y="616" font-size="12" fill="#555">al lado de la cabina</text>
+
+  <!-- Registro -->
+  <rect x="980" y="150" width="190" height="110" rx="8" fill="#fff" stroke="#333"/>
+  <text x="1075" y="176" text-anchor="middle" font-weight="700">Registro</text>
+  <text x="1075" y="198" text-anchor="middle" font-size="12">log por pieza: versión de</text>
+  <text x="1075" y="214" text-anchor="middle" font-size="12">modelo y datos, score,</text>
+  <text x="1075" y="230" text-anchor="middle" font-size="12">decisión de QA, foto</text>
+  <line x1="920" y1="205" x2="978" y2="205" stroke="#333" stroke-width="2" marker-end="url(#f)"/>
+
+  <rect x="980" y="330" width="190" height="120" rx="8" fill="#fff" stroke="#333"/>
+  <text x="1075" y="356" text-anchor="middle" font-weight="700">Supervisión de Calidad</text>
+  <text x="1075" y="378" text-anchor="middle" font-size="12">/stats: tasa de defecto,</text>
+  <text x="1075" y="394" text-anchor="middle" font-size="12">piezas en revisión manual,</text>
+  <text x="1075" y="410" text-anchor="middle" font-size="12">correcciones de QA</text>
+  <text x="1075" y="426" text-anchor="middle" font-size="12">→ datos para reentrenar</text>
+  <line x1="1075" y1="260" x2="1075" y2="328" stroke="#333" stroke-width="2" marker-end="url(#f)"/>
+
+  <!-- Flujo de decisión -->
+  <rect x="640" y="500" width="530" height="190" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="660" y="526" font-weight="700">Qué hace QA con cada veredicto</text>
+  <text x="660" y="552" font-size="13"><tspan font-weight="700" fill="#c62828">DEFECTO</tspan> → revisa las cajas y el mango completo; confirma y la pieza va a retrabajo.</text>
+  <text x="660" y="578" font-size="13"><tspan font-weight="700" fill="#b26a00">OK + revisión manual</tspan> (score 0.20–0.45) → QA la inspecciona a mano.</text>
+  <text x="660" y="604" font-size="13"><tspan font-weight="700" fill="#2e7d32">OK</tspan> → sigue a la siguiente estación; se audita una muestra por turno.</text>
+  <text x="660" y="630" font-size="13"><tspan font-weight="700">NO EVALUADO</tspan> (falla de captura o servicio) → revisión manual.</text>
+  <text x="660" y="664" font-size="12" fill="#555">Las correcciones de QA se guardan con la foto: son las etiquetas del siguiente reentrenamiento.</text>
+</svg>

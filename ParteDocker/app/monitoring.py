@@ -7,6 +7,7 @@ detectar cambios en la distribución de confianza o en la tasa de defectos.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from datetime import UTC, datetime
@@ -16,16 +17,46 @@ from typing import Any
 _lock = threading.Lock()
 
 
-def log_prediction(result: dict[str, Any], metadata: dict[str, Any], log_path: str) -> None:
+def max_score(result: dict[str, Any]) -> float | None:
+    """Score máximo de la foto: con DEFECTO es `confidence`; con OK es 1 - `confidence`."""
+    confidence = result.get("confidence")
+    if not isinstance(confidence, (int, float)):
+        return None
+    if result.get("verdict") == "DEFECTO":
+        return float(confidence)
+    return round(1.0 - float(confidence), 4)
+
+
+def needs_manual_review(result: dict[str, Any], review_threshold: float) -> bool:
+    """Zona gris: veredicto OK pero con un score entre `review_threshold` y el umbral.
+
+    En validación cruzada las fotos OK nunca pasaron de 0.33 y los remaches detectados
+    quedaron en 0.58 o más; lo que cae entre 0.20 y 0.45 lo revisa QA.
+    """
+    score = max_score(result)
+    return result.get("verdict") == "OK" and score is not None and score >= review_threshold
+
+
+def log_prediction(
+    result: dict[str, Any],
+    metadata: dict[str, Any],
+    log_path: str,
+    image_bytes: bytes | None = None,
+    review_threshold: float = 0.20,
+) -> None:
     record = {
         "timestamp": datetime.now(UTC).isoformat(),
+        "image_sha256": hashlib.sha256(image_bytes).hexdigest() if image_bytes else None,
         "verdict": result.get("verdict"),
         "confidence": result.get("confidence"),
+        "max_score": max_score(result),
+        "revision_manual": needs_manual_review(result, review_threshold),
         "detections_count": len(result.get("detections") or []),
         "image_size": result.get("image_size"),
         "inference_ms": result.get("inference_ms"),
         "model_version": metadata.get("model_version"),
         "data_version": metadata.get("data_version"),
+        "conf_threshold": metadata.get("conf_threshold"),
     }
     try:
         path = Path(log_path)
@@ -44,6 +75,7 @@ def summary(log_path: str) -> dict[str, Any]:
             "total": 0,
             "ok": 0,
             "defecto": 0,
+            "revision_manual": 0,
             "avg_confidence": None,
             "avg_inference_ms": None,
             "last_timestamp": None,
@@ -52,6 +84,7 @@ def summary(log_path: str) -> dict[str, Any]:
     total = 0
     ok = 0
     defecto = 0
+    revision_manual = 0
     confidence_sum = 0.0
     inference_sum = 0.0
     last_timestamp = None
@@ -70,6 +103,8 @@ def summary(log_path: str) -> dict[str, Any]:
                 defecto += 1
             else:
                 ok += 1
+            if record.get("revision_manual"):
+                revision_manual += 1
             if isinstance(record.get("confidence"), (int, float)):
                 confidence_sum += float(record["confidence"])
             if isinstance(record.get("inference_ms"), (int, float)):
@@ -80,6 +115,7 @@ def summary(log_path: str) -> dict[str, Any]:
         "total": total,
         "ok": ok,
         "defecto": defecto,
+        "revision_manual": revision_manual,
         "avg_confidence": round(confidence_sum / total, 4) if total else None,
         "avg_inference_ms": round(inference_sum / total, 2) if total else None,
         "last_timestamp": last_timestamp,

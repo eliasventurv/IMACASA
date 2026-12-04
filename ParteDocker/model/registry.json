@@ -1,5 +1,5 @@
 {
-  "registry_version": "1.0",
+  "registry_version": "1.1",
   "production": "v1",
   "models": [
     {
@@ -41,7 +41,74 @@
         "abertura de mango plástico (falso negativo documentado)",
         "orificios vacíos",
         "desvío de mango"
-      ]
+      ],
+      "data_manifest": {
+        "path": "Modelo/datos/manifest_MachetIA2_v3.csv",
+        "sha256": "fadbca7f0b37e07b0b1158f6b481fe1d2541a8cd19d7e1de341275826ede0ecf",
+        "data_fingerprint": "MachetIA2-v3@fadbca7f0b37",
+        "train_splits": [
+          "train",
+          "val"
+        ],
+        "fixed_test_split": "test (22 fotos, 5 machetes)"
+      },
+      "promotion": {
+        "decision": "champion",
+        "date": "2026-12-03",
+        "reason": "Primer modelo que supera la compuerta: AUC 0.82 en validacion cruzada por machete y 0 falsas alarmas en 104 fotos OK."
+      }
+    },
+    {
+      "model_version": "v1.1",
+      "status": "rejected_challenger",
+      "created_at": "2026-12-03",
+      "weights": "Modelo/IMACASA_modelo_v1.1/model/best.pt",
+      "weights_sha256": "5eba41a2d1461136431194bcf481467e8fbace483605d1df778ec26ac9e368ae",
+      "config": "Modelo/IMACASA_modelo_v1.1/model/model_config.json",
+      "config_sha256": "9248836c84051e325a91bc0c77adaac25db8bcafc9eda446f880161fad54fc98",
+      "base_model": "yolo11s-seg.pt",
+      "mode": "b",
+      "imgsz": 1600,
+      "conf_threshold": 0.45,
+      "box_threshold": 0.2,
+      "data_version": "MachetIA 2 v3 (Roboflow), solo mal_prensado, sin 6 fotos dudosas (orificios vacios)",
+      "data_manifest": {
+        "path": "Modelo/datos/manifest_MachetIA2_v3.csv",
+        "sha256": "fadbca7f0b37e07b0b1158f6b481fe1d2541a8cd19d7e1de341275826ede0ecf",
+        "data_fingerprint": "MachetIA2-v3@fadbca7f0b37",
+        "excluded_from_train": "6 fotos dudosas de orificios vacios"
+      },
+      "framework": {
+        "name": "ultralytics",
+        "version": "8.4.177",
+        "runtime": "torch-cpu"
+      },
+      "metrics": {
+        "test_por_foto": {
+          "TP": 1,
+          "FN": 2,
+          "FP": 0,
+          "TN": 19,
+          "precision": 1.0,
+          "recall": 0.333,
+          "f1": 0.5,
+          "accuracy": 0.909
+        },
+        "test_map50_cajas": 0.595,
+        "score_remache_test": 0.87,
+        "remaches_marcados_cv": "17/19 (v1: 16/19)"
+      },
+      "promotion": {
+        "decision": "rejected",
+        "date": "2026-12-03",
+        "compared_against": "v1",
+        "reason": "Mismo resultado en el test fijo (TP1/FN2/FP0/TN19); la diferencia de score (0.87 vs 0.85) no es una mejora medible. Se conserva para referencia y como candidato futuro."
+      }
     }
-  ]
+  ],
+  "acceptance_gate": {
+    "fixed_test_set": "test de 22 fotos (5 machetes), nunca usado para entrenar ni elegir umbral",
+    "rule": "El challenger reemplaza al champion solo si mejora el recall por foto sin aumentar FP en el test fijo y no empeora el AUC de validacion cruzada por machete.",
+    "rollback": "Restaurar best.pt y model_config.json de la version anterior (hashes en este archivo) y reiniciar el contenedor."
+  }
 }

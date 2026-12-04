@@ -1,0 +1,28 @@
+{
+  "model_version": "v1.1",
+  "data_version": "MachetIA 2 v3 (Roboflow), solo mal_prensado, sin 6 fotos dudosas (orificios vacios)",
+  "weights": "best.pt",
+  "base_model": "yolo11s-seg.pt",
+  "mode": "b",
+  "imgsz": 1600,
+  "conf_threshold": 0.45,
+  "box_threshold": 0.2,
+  "threshold_source": "validacion cruzada 4 folds por machete (ronda 3): rango sin falsas alarmas 0.34-0.57; umbral de cajas 0.20 por experimento_v11",
+  "detects_classes": "mal_prensado",
+  "ultralytics_version": "8.4.177",
+  "trained_on": "2026-12-03",
+  "test_metrics_por_foto": {
+    "TP": 1,
+    "FN": 2,
+    "FP": 0,
+    "TN": 19,
+    "precision": 1.0,
+    "recall": 0.333,
+    "f1": 0.5,
+    "accuracy": 0.909
+  },
+  "test_map50_cajas": 0.595,
+  "test_map50_mascaras": 0.595,
+  "notes": "Detecta remaches metalicos mal prensados en mangos de madera. No detecta abertura de mango plastico, orificios vacios (dudosos) ni desvio de mango.",
+  "inference_ms_promedio": 91.0
+}

@@ -1,4 +1,4 @@
-# IMACASA – Modelo v1 (detector de defectos, modo b)
+# IMACASA – Modelo v1 (detector de defectos, modo b) — MODELO FINAL
 
 | Carpeta / archivo | Para quién | Qué es |
 |---|---|---|
@@ -8,6 +8,7 @@
 | `requirements.txt` | Persona 2 | Dependencias del modelo |
 | `samples/` | Persona 2 y presentación | 3 fotos de prueba (OK, defecto, falla) + resultados esperados |
 | `resultados/` | Persona 3 | Métricas, validación cruzada, split y fotos anotadas → ver `resultados/RESULTADOS.md` |
+| `GUIA_REPORTE.md` | Todo el equipo | Qué debe llevar el reporte, sección por sección según el PDF, con responsables y checklist |
 
 Para cambiar de modelo en el futuro basta con reemplazar `best.pt` y `model_config.json`. El código no cambia.
 
@@ -86,6 +87,20 @@ Comparar `verdict` y número de detecciones con `samples/resultados_esperados.js
 - ❌ Abertura de mango plástico, orificios vacíos y desvío de mango: límites documentados.
 - Con DEFECTO, las cajas marcan dónde está el problema, pero pueden no marcar **todos** los remaches
   malos de la pieza. En la interfaz conviene un texto tipo "Revise el mango completo".
+
+### Trazabilidad (lo pide el PDF, sección VI.2)
+"Dado un veredicto, poder decir con qué versión de datos y de modelo se produjo." Registrar en el log
+de **cada** predicción (archivo o base de datos), además de la respuesta:
+`timestamp`, nombre/hash de la imagen, `verdict`, `confidence`, `model_version` y `data_version`
+(los dos últimos salen de `model_config.json`). `/info` también debe mostrar `model_version`.
+
+### Revisión manual (lo pide el PDF, sección VI.3: monitoreo)
+Con los datos de validación cruzada, las fotos OK nunca superaron un score de 0.33 y los remaches
+detectados quedaron en 0.58 o más. Propuesta de **zona gris**: si el score máximo de la foto está
+entre **0.20 y 0.45**, el veredicto sigue siendo OK, pero se marca `"revision_manual": true` en el
+log (y en la interfaz) para que QA la revise. Es un campo EXTRA para el log/interfaz: el JSON de
+`/predict` debe quedar exactamente con el contrato. Para obtener el score máximo aunque sea OK:
+`confidence` de una respuesta OK es `1 - score_max`, o sea `score_max = 1 - confidence`.
 
 ### No tocar
 - `conf_threshold` e `imgsz`: salen de la validación cruzada. Si se cambian, las métricas del reporte dejan de valer.

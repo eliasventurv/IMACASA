@@ -132,7 +132,13 @@ async def predict(
             detail="Fallo de inferencia",
         ) from exc
 
-    monitoring.log_prediction(result, service.metadata, settings.log_path)
+    monitoring.log_prediction(
+        result,
+        service.metadata,
+        settings.log_path,
+        image_bytes=content,
+        review_threshold=settings.review_threshold,
+    )
     return result
 
 

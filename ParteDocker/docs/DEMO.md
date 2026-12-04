@@ -10,7 +10,7 @@ curl http://localhost:8000/health
 ```
 
 Abrir <http://localhost:8000> e iniciar sesión con las credenciales de `.env`
-(por defecto `inspector` / `IMACASA2026!`).
+(`AUTH_USER` / `AUTH_PASS`).
 
 ## Guion de la demo (5 minutos)
 
@@ -40,7 +40,7 @@ Abrir <http://localhost:8000> e iniciar sesión con las credenciales de `.env`
 
 ```bash
 # Linux/macOS
-AUTH=inspector:IMACASA2026!
+AUTH="$AUTH_USER:$AUTH_PASS"
 curl -u "$AUTH" http://localhost:8000/info
 curl -u "$AUTH" -F "file=@samples/defecto_remache_mal_prensado.jpg" \
   http://localhost:8000/predict
@@ -52,8 +52,10 @@ curl -u "$AUTH" -F "file=@samples/defecto_remache_mal_prensado.jpg" \
 .\scripts\tunnel.ps1
 ```
 
-El script usa Cloudflare Quick Tunnel (`cloudflared`). Copiar la URL
-`https://….trycloudflare.com` en la portada del reporte. Alternativa: ngrok.
+Para la presentación se usa una **URL fija** (el profesor la prueba de forma
+automatizada y necesita conocerla antes): `.\scripts	unnel.ps1 -NgrokUrl
+https://<dominio>.ngrok-free.app`. Sin parámetros el script usa Cloudflare Quick
+Tunnel, cuya URL cambia en cada arranque: solo sirve para pruebas.
 
 > El túnel expone la demo a Internet. Usar credenciales de demo y apagarlo al
 > terminar.

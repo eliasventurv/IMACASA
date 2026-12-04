@@ -21,6 +21,14 @@ def _get_int(name: str, default: int) -> int:
         raise ValueError(f"{name} debe ser un entero") from exc
 
 
+def _get_float(name: str, default: float) -> float:
+    value = _get_env(name, str(default))
+    try:
+        return float(value)
+    except ValueError as exc:
+        raise ValueError(f"{name} debe ser un número") from exc
+
+
 @dataclass(frozen=True)
 class Settings:
     # Autenticación HTTP Basic para /info, /predict y /stats
@@ -44,6 +52,10 @@ class Settings:
     # Log de predicciones para trazabilidad y monitoreo.
     log_path: str = _get_env("LOG_PATH", "logs/predictions.jsonl")
 
+    # Zona gris: un OK con score máximo >= este valor se marca para revisión manual
+    # en el log y en /stats (no cambia el veredicto ni el contrato de /predict).
+    review_threshold: float = _get_float("REVIEW_THRESHOLD", 0.20)
+
     port: int = _get_int("PORT", 8000)
 
     def validate(self) -> None:
@@ -51,6 +63,8 @@ class Settings:
             raise ValueError("MODEL_MODE debe ser 'a', 'b' o 'c'")
         if self.max_upload_bytes < 1:
             raise ValueError("MAX_UPLOAD_BYTES debe ser positivo")
+        if not 0.0 <= self.review_threshold <= 1.0:
+            raise ValueError("REVIEW_THRESHOLD debe estar entre 0 y 1")
 
 
 settings = Settings()

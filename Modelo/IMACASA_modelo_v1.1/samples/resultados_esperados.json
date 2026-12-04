@@ -1,0 +1,51 @@
+{
+  "defecto_remache_mal_prensado.jpg": {
+    "verdict": "DEFECTO",
+    "confidence": 0.8654,
+    "mode": "b",
+    "detections": [
+      {
+        "bbox": [
+          1390.1,
+          809.4,
+          89.5,
+          84.0
+        ],
+        "score": 0.8654
+      },
+      {
+        "bbox": [
+          781.2,
+          748.2,
+          96.5,
+          93.1
+        ],
+        "score": 0.8074
+      }
+    ],
+    "image_size": [
+      4080,
+      2296
+    ]
+  },
+  "ok_machete_sin_defecto.jpg": {
+    "verdict": "OK",
+    "confidence": 1.0,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      2560,
+      1440
+    ]
+  },
+  "falla_abertura_mango_plastico.jpg": {
+    "verdict": "OK",
+    "confidence": 1.0,
+    "mode": "b",
+    "detections": [],
+    "image_size": [
+      2296,
+      4080
+    ]
+  }
+}

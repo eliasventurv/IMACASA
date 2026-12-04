@@ -1,0 +1,5 @@
+# Archivos cuyo SHA-256 está en ParteDocker/model/registry.json: se guardan byte a byte
+# (sin conversión CRLF/LF) para que el hash sea el mismo en Windows, Linux y CI.
+*.pt binary
+**/model/model_config.json -text
+Modelo/datos/*.csv -text

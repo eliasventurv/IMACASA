@@ -4,11 +4,11 @@ on:
   push:
   pull_request:
 
-# Si el repositorio NO tiene ParteDocker/ como raíz, cambia working-directory
-# en cada step (o mueve este archivo a la raíz del repo).
+# GitHub solo ejecuta workflows en .github/ de la raíz del repo. El servicio vive en
+# ParteDocker/, así que todos los comandos corren desde ahí.
 defaults:
   run:
-    working-directory: .
+    working-directory: ParteDocker
 
 jobs:
   lint-and-test:
@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: ParteDocker/requirements*.txt
 
       # ultralytics/OpenCV necesitan libGL en runners Linux.
       - name: System dependencies
@@ -60,7 +60,7 @@ jobs:
       - name: Build image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ParteDocker
           push: false
           load: true
           tags: imacasa-inference-api:ci

@@ -1,0 +1,60 @@
+{
+  "sin_TTA": {
+    "fotos_remache": 7,
+    "detectadas": 6,
+    "fotos_ok": 104,
+    "falsas_alarmas": 0,
+    "ms_promedio": 71.1,
+    "cajas": {
+      "0.45": {
+        "remaches_marcados": 16,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.3": {
+        "remaches_marcados": 17,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.2": {
+        "remaches_marcados": 17,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.1": {
+        "remaches_marcados": 18,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      }
+    }
+  },
+  "con_TTA": {
+    "fotos_remache": 7,
+    "detectadas": 6,
+    "fotos_ok": 104,
+    "falsas_alarmas": 0,
+    "ms_promedio": 68.8,
+    "cajas": {
+      "0.45": {
+        "remaches_marcados": 16,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.3": {
+        "remaches_marcados": 17,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.2": {
+        "remaches_marcados": 17,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      },
+      "0.1": {
+        "remaches_marcados": 18,
+        "remaches_total": 19,
+        "cajas_sobrantes": 0
+      }
+    }
+  }
+}

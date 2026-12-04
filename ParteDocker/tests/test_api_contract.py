@@ -161,6 +161,7 @@ def test_stats_acumula_predicciones(client, auth):
         "total",
         "ok",
         "defecto",
+        "revision_manual",
         "avg_confidence",
         "avg_inference_ms",
         "last_timestamp",

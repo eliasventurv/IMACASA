@@ -1,0 +1,11 @@
+{
+  "dataset": "MachetIA 2 v3 (Roboflow)",
+  "fotos": 141,
+  "por_split": {
+    "train": 97,
+    "val": 22,
+    "test": 22
+  },
+  "sha256_manifiesto": "fadbca7f0b37e07b0b1158f6b481fe1d2541a8cd19d7e1de341275826ede0ecf",
+  "data_version": "MachetIA2-v3@fadbca7f0b37"
+}

@@ -36,7 +36,27 @@ que nunca vio ese machete). 0.5 = azar, 1.0 = perfecto.
 | Sin orificios dudosos | 9 | 6 (67 %) | 0 / 104 | 0.86 |
 | **Solo remache metálico** | 7 | **6 (86 %)** | **0 / 104** | **0.99** |
 
-## Test (usado UNA sola vez, modelo entrenado con train+val) → `metricas_test.json`
+## Compuerta champion/challenger aplicada: v1 (champion) vs v1.1 (challenger)
+Se entrenó un **v1.1** con la misma receta, pero **sin las 6 fotos dudosas** (orificios vacíos) y con
+**umbral de cajas 0.20** cuando el veredicto es DEFECTO (`validacion_cruzada/experimento_v11_umbral_cajas.json`:
+en validación cruzada marcaba 17/19 remaches malos en vez de 16/19, sin cajas falsas). También se probó
+TTA y se descartó: Ultralytics no lo aplica en modelos de segmentación.
+
+Comparación en el **mismo conjunto de test fijo** (22 fotos):
+
+| | v1 (champion) | v1.1 (challenger) |
+|---|---|---|
+| TP / FN / FP / TN | 1 / 2 / 0 / 19 | 1 / 2 / 0 / 19 |
+| Score del remache malo | 0.85 | 0.87 |
+| Foto OK con el score más alto | 0.03 | 0.00 |
+| Cajas en la foto de muestra | 2 de 3 | 2 de 3 |
+
+**Decisión: se mantiene v1.** El challenger no supera al champion en el test fijo (mismas detecciones,
+mismas fallas); las diferencias de score son mínimas. Es un ejemplo real de la compuerta de aceptación
+de la política de reentrenamiento: un modelo nuevo solo reemplaza al de producción si mejora de forma
+medible en el conjunto fijo. Los pesos de v1.1 se conservan versionados.
+
+## Test (usado UNA sola vez, modelo v1 entrenado con train+val) → `metricas_test.json`
 | TP | FN | FP | TN | Precisión | Recall | mAP50 cajas | Tiempo |
 |---|---|---|---|---|---|---|---|
 | 1 | 2 | **0** | 19 | **1.00** | 0.33 | 0.595 | ~0.1 s GPU / ~0.4 s CPU |

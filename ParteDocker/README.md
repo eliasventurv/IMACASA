@@ -18,7 +18,7 @@ curl http://localhost:8000/health
 ```
 
 Abrir <http://localhost:8000> y entrar con las credenciales de `.env`
-(por defecto `inspector` / `IMACASA2026!`).
+(las que pongan en `AUTH_USER` / `AUTH_PASS`).
 
 La primera construcción tarda varios minutos (torch CPU + ultralytics). El
 arranque del contenedor tarda unos segundos porque el modelo se carga y se
@@ -55,7 +55,7 @@ calienta una sola vez.
 ### Ejemplo `/predict`
 
 ```bash
-curl -u inspector:IMACASA2026! \
+curl -u "$AUTH_USER:$AUTH_PASS" \
   -F "file=@samples/defecto_remache_mal_prensado.jpg" \
   http://localhost:8000/predict
 ```
@@ -92,7 +92,7 @@ original (ya corregida la rotación EXIF) y **no incluye `label`** (eso es modo 
 
 | Variable | Default | Notas |
 |---|---|---|
-| `AUTH_USER` / `AUTH_PASS` | `inspector` / `IMACASA2026!` | Cambiar en producción. |
+| `AUTH_USER` / `AUTH_PASS` | `change_me` / `change_me` | Obligatorio definirlos en `.env`; nunca subir credenciales reales. |
 | `TEAM_NAME` | `Equipo PC10 - IMACASA Vision` | Aparece en `/info`. |
 | `STATION` | `PC10` | Aparece en `/info`. |
 | `APP_VERSION` | `1.0.0` | Aparece en `/info`. |
