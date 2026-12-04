@@ -31,7 +31,8 @@ calienta una sola vez.
 | `GET` | `/health` | No | Estado del servicio. `{"status":"ok"}` |
 | `GET` | `/info` | Basic | Metadatos del modelo y la estación. |
 | `POST` | `/predict` | Basic | Multipart `file` con la foto. Devuelve el contrato. |
-| `GET` | `/stats` | Basic | Resumen de predicciones registradas. |
+| `GET` | `/stats` | Basic | Resumen: totales, tasa de defecto, revisión manual y decisiones de QA. |
+| `POST` | `/feedback` | Basic | QA confirma o corrige un veredicto (JSON). Se guarda en `logs/feedback.jsonl`. |
 | `GET` | `/docs` | No | OpenAPI interactivo. |
 | `GET` | `/` | No | Interfaz mínima de demo. |
 
@@ -101,6 +102,8 @@ original (ya corregida la rotación EXIF) y **no incluye `label`** (eso es modo 
 | `MODEL_CONFIG_PATH` | `/app/model/model_config.json` | Dentro del contenedor. |
 | `MAX_UPLOAD_BYTES` | `10485760` | 10 MB. |
 | `LOG_PATH` | `/app/logs/predictions.jsonl` | Trazabilidad. |
+| `FEEDBACK_LOG_PATH` | `logs/feedback.jsonl` | Decisiones de QA (etiquetas para reentrenar). |
+| `REVIEW_THRESHOLD` | `0.20` | Un OK con score mayor o igual se marca para revisión manual. |
 | `PORT` | `8000` | Puerto publicado por Compose. |
 
 > **No cambiar** `conf_threshold` ni `imgsz`: salen de la validación cruzada y

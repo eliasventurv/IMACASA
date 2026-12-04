@@ -68,6 +68,48 @@ def log_prediction(
         return
 
 
+def _append(log_path: str, record: dict[str, Any]) -> None:
+    path = Path(log_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _lock, path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def log_feedback(feedback: dict[str, Any], metadata: dict[str, Any], log_path: str) -> bool:
+    """Guarda la decisión de QA junto a la versión del modelo. Devuelve si coincidió."""
+    agreement = feedback["model_verdict"] == feedback["qa_decision"]
+    record = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        **feedback,
+        "agreement": agreement,
+        "model_version": metadata.get("model_version"),
+        "data_version": metadata.get("data_version"),
+    }
+    _append(log_path, record)
+    return agreement
+
+
+def feedback_summary(log_path: str) -> dict[str, int]:
+    """Conteo de decisiones de QA: confirmaciones y los dos tipos de corrección."""
+    counts = {"qa_confirmadas": 0, "qa_falsos_negativos": 0, "qa_falsos_positivos": 0}
+    path = Path(log_path)
+    if not path.exists():
+        return counts
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if record.get("agreement"):
+                counts["qa_confirmadas"] += 1
+            elif record.get("model_verdict") == "OK":
+                counts["qa_falsos_negativos"] += 1
+            else:
+                counts["qa_falsos_positivos"] += 1
+    return counts
+
+
 def summary(log_path: str) -> dict[str, Any]:
     path = Path(log_path)
     if not path.exists():

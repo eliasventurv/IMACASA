@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IMACASA Vision · PC10</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a33a'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' text-anchor='middle' fill='%231a1206'%3EIV%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -97,6 +98,21 @@
             Revise el mango completo. Las cajas pueden no marcar todos los remaches malos de la pieza.
           </div>
 
+          <div id="reviewBox" class="warning hidden">
+            <strong>Zona gris:</strong> el modelo no encontró un defecto claro, pero tiene dudas
+            (score <span id="reviewScore">—</span>). Inspeccione la pieza a mano antes de aprobarla.
+          </div>
+
+          <div class="qa-box" id="qaBox">
+            <h3>Decisión de QA</h3>
+            <p class="muted small">Su decisión queda registrada y sirve para mejorar el modelo.</p>
+            <div class="qa-actions">
+              <button id="qaConfirmBtn" class="btn btn-qa btn-qa-confirm" type="button">Confirmar</button>
+              <button id="qaCorrectBtn" class="btn btn-qa btn-qa-correct" type="button">Corregir</button>
+            </div>
+            <p id="qaStatus" class="status" role="status"></p>
+          </div>
+
           <details class="json-details">
             <summary>Ver respuesta JSON</summary>
             <pre id="jsonOutput"></pre>
@@ -105,6 +121,34 @@
           <button id="downloadBtn" class="btn btn-ghost" type="button">Descargar JSON</button>
         </div>
       </div>
+
+      <section class="panel panel-wide" id="shiftPanel">
+        <div class="panel-head">
+          <h2>Turno en PC10</h2>
+          <button id="refreshStatsBtn" class="btn btn-ghost btn-small" type="button">Actualizar</button>
+        </div>
+
+        <p class="muted small">Resumen de todas las inspecciones registradas por el servicio.</p>
+        <div class="tiles">
+          <div class="tile"><span class="metric-label">Inspeccionadas</span><span id="stTotal" class="tile-value">—</span></div>
+          <div class="tile"><span class="metric-label">Con defecto</span><span id="stDefecto" class="tile-value tile-defecto">—</span></div>
+          <div class="tile"><span class="metric-label">Tasa de defecto</span><span id="stRate" class="tile-value">—</span></div>
+          <div class="tile"><span class="metric-label">A revisión manual</span><span id="stReview" class="tile-value tile-warn">—</span></div>
+          <div class="tile"><span class="metric-label">Confirmadas por QA</span><span id="stConfirm" class="tile-value tile-ok">—</span></div>
+          <div class="tile"><span class="metric-label">Corregidas por QA</span><span id="stCorrect" class="tile-value tile-defecto">—</span></div>
+        </div>
+
+        <h3>Historial de esta sesión</h3>
+        <div id="historyEmpty" class="empty">Las piezas inspeccionadas aparecerán aquí.</div>
+        <div class="table-wrap hidden" id="historyWrap">
+          <table class="history">
+            <thead>
+              <tr><th>Hora</th><th>Pieza</th><th>Modelo</th><th>Score</th><th>Decisión QA</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
 
       <aside class="panel panel-info">
         <h2>Modelo y límites</h2>

@@ -6,11 +6,15 @@
   "use strict";
 
   const MAX_BYTES = 10 * 1024 * 1024;
+  const HISTORY_LIMIT = 15;
   const state = {
     credentials: null,
     file: null,
     previewUrl: null,
     result: null,
+    reviewThreshold: 0.2,
+    entry: null, // pieza actual en el historial
+    history: [],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -46,7 +50,39 @@
     jsonOutput: $("jsonOutput"),
     downloadBtn: $("downloadBtn"),
     modelInfo: $("modelInfo"),
+    reviewBox: $("reviewBox"),
+    reviewScore: $("reviewScore"),
+    qaBox: $("qaBox"),
+    qaConfirmBtn: $("qaConfirmBtn"),
+    qaCorrectBtn: $("qaCorrectBtn"),
+    qaStatus: $("qaStatus"),
+    refreshStatsBtn: $("refreshStatsBtn"),
+    stTotal: $("stTotal"),
+    stDefecto: $("stDefecto"),
+    stRate: $("stRate"),
+    stReview: $("stReview"),
+    stConfirm: $("stConfirm"),
+    stCorrect: $("stCorrect"),
+    historyEmpty: $("historyEmpty"),
+    historyWrap: $("historyWrap"),
+    historyBody: $("historyBody"),
   };
+
+  const other = (verdict) => (verdict === "DEFECTO" ? "OK" : "DEFECTO");
+
+  // Score máximo de la foto: con DEFECTO es la confianza; con OK es 1 - confianza.
+  const maxScore = (result) =>
+    result.verdict === "DEFECTO" ? result.confidence : 1 - result.confidence;
+
+  const needsReview = (result) =>
+    result.verdict === "OK" && maxScore(result) >= state.reviewThreshold;
+
+  async function sha256Hex(file) {
+    // crypto.subtle solo existe en contextos seguros (https o localhost).
+    if (!window.crypto || !window.crypto.subtle) return null;
+    const digest = await window.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
 
   const authHeader = () =>
     "Basic " + btoa(`${state.credentials.user}:${state.credentials.pass}`);
@@ -114,6 +150,10 @@
     addInfo("Modelo", `${info.model} (${info.base_model})`);
     addInfo("Modo", info.mode);
     addInfo("Umbral", info.conf_threshold);
+    if (typeof info.review_threshold === "number") {
+      state.reviewThreshold = info.review_threshold;
+      addInfo("Revisión manual", `score ${info.review_threshold}–${info.conf_threshold}`);
+    }
     addInfo("Datos", info.data_version);
     addInfo("Entrenado", info.trained_on || "—");
     el.modelPill.textContent = `modelo ${info.model}`;
@@ -159,6 +199,7 @@
       el.workspace.classList.remove("hidden");
       el.logoutBtn.classList.remove("hidden");
       setStatus("Listo. Sube una foto del machete completo.");
+      loadStats();
     } catch (error) {
       state.credentials = null;
       el.loginError.textContent = `No se pudo conectar: ${error.message}`;
@@ -250,8 +291,14 @@
     el.resultCard.classList.remove("hidden");
 
     const isDefect = result.verdict === "DEFECTO";
-    el.verdict.textContent = result.verdict;
-    el.verdict.className = `verdict ${isDefect ? "verdict-defecto" : "verdict-ok"}`;
+    const review = needsReview(result);
+    el.verdict.textContent = review ? "OK · REVISAR" : result.verdict;
+    el.verdict.className = `verdict ${
+      isDefect ? "verdict-defecto" : review ? "verdict-review" : "verdict-ok"
+    }`;
+    el.reviewBox.classList.toggle("hidden", !review);
+    el.reviewScore.textContent = maxScore(result).toFixed(2);
+    resetQa(result.verdict);
     el.confidence.textContent = formatPct(result.confidence);
     el.detectionsCount.textContent = String((result.detections || []).length);
     el.inferenceMs.textContent = formatMs(result.inference_ms);
@@ -274,6 +321,7 @@
     el.resultEmpty.textContent = "Aún no hay una inspección.";
     clearOverlay();
     setStatus("");
+    state.entry = null;
   }
 
   async function analyze() {
@@ -308,16 +356,150 @@
 
       const result = await response.json();
       renderResult(result);
+      const review = needsReview(result);
       setStatus(
         result.verdict === "DEFECTO"
           ? "Defecto detectado. Revisa el mango completo antes de decidir."
-          : "Sin defectos detectados por el modelo.",
-        result.verdict === "DEFECTO" ? "error" : "ok"
+          : review
+            ? "Sin defecto claro, pero en zona gris: inspección manual."
+            : "Sin defectos detectados por el modelo.",
+        result.verdict === "DEFECTO" ? "error" : review ? "" : "ok"
       );
+      addToHistory(result, review);
+      loadStats();
     } catch (error) {
       setStatus(`Error al analizar: ${error.message}`, "error");
     } finally {
       el.analyzeBtn.disabled = false;
+    }
+  }
+
+  // ---- Decisión de QA (humano en el bucle) ----
+
+  function resetQa(verdict) {
+    el.qaConfirmBtn.textContent = `✓ Confirmar ${verdict}`;
+    el.qaCorrectBtn.textContent = `✗ Corregir: es ${other(verdict)}`;
+    el.qaConfirmBtn.disabled = false;
+    el.qaCorrectBtn.disabled = false;
+    el.qaStatus.textContent = "";
+    el.qaStatus.className = "status";
+  }
+
+  async function sendQa(confirm) {
+    const entry = state.entry;
+    if (!entry || entry.qa || !state.credentials) return;
+    const decision = confirm ? entry.verdict : other(entry.verdict);
+    el.qaConfirmBtn.disabled = true;
+    el.qaCorrectBtn.disabled = true;
+
+    try {
+      const response = await fetch("/feedback", {
+        method: "POST",
+        headers: { Authorization: authHeader(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image_sha256: entry.sha,
+          model_verdict: entry.verdict,
+          qa_decision: decision,
+          max_score: Number(entry.score.toFixed(4)),
+        }),
+      });
+      if (response.status === 401) {
+        logout("La sesión expiró. Vuelve a conectar.");
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      entry.qa = decision;
+      entry.corrected = !confirm;
+      el.qaStatus.textContent = confirm
+        ? `Registrado: QA confirma ${decision}.`
+        : `Registrado: QA corrige a ${decision}. Esta foto servirá para reentrenar.`;
+      el.qaStatus.className = `status ${confirm ? "ok" : "error"}`;
+      renderHistory();
+      loadStats();
+    } catch (error) {
+      el.qaStatus.textContent = `No se pudo registrar: ${error.message}`;
+      el.qaStatus.className = "status error";
+      el.qaConfirmBtn.disabled = false;
+      el.qaCorrectBtn.disabled = false;
+    }
+  }
+
+  // ---- Historial de la sesión y resumen del turno ----
+
+  async function addToHistory(result, review) {
+    const file = state.file;
+    const entry = {
+      time: new Date(),
+      name: file ? file.name : "—",
+      verdict: result.verdict,
+      score: maxScore(result),
+      review,
+      sha: null,
+      qa: null,
+      corrected: false,
+    };
+    state.entry = entry;
+    state.history.unshift(entry);
+    state.history.length = Math.min(state.history.length, HISTORY_LIMIT);
+    renderHistory();
+    if (file) entry.sha = await sha256Hex(file);
+  }
+
+  function tag(text, kind) {
+    const span = document.createElement("span");
+    span.className = `tag tag-${kind}`;
+    span.textContent = text;
+    return span;
+  }
+
+  function renderHistory() {
+    const has = state.history.length > 0;
+    el.historyEmpty.classList.toggle("hidden", has);
+    el.historyWrap.classList.toggle("hidden", !has);
+    el.historyBody.replaceChildren(
+      ...state.history.map((entry) => {
+        const row = document.createElement("tr");
+        const cells = [
+          entry.time.toLocaleTimeString("es-SV", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          entry.name,
+          entry.review
+            ? tag("OK · REVISAR", "review")
+            : tag(entry.verdict, entry.verdict === "DEFECTO" ? "defecto" : "ok"),
+          entry.score.toFixed(2),
+          entry.qa
+            ? tag(entry.corrected ? `Corregido → ${entry.qa}` : `Confirmado ${entry.qa}`,
+                entry.corrected ? "review" : "ok")
+            : tag("Pendiente", "pending"),
+        ];
+        for (const value of cells) {
+          const td = document.createElement("td");
+          if (value instanceof Node) td.append(value);
+          else td.textContent = value;
+          row.append(td);
+        }
+        return row;
+      })
+    );
+  }
+
+  async function loadStats() {
+    if (!state.credentials) return;
+    try {
+      const response = await fetch("/stats", {
+        headers: { Authorization: authHeader() },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const s = await response.json();
+      el.stTotal.textContent = s.total;
+      el.stDefecto.textContent = s.defecto;
+      el.stRate.textContent = s.total ? `${((s.defecto / s.total) * 100).toFixed(0)} %` : "—";
+      el.stReview.textContent = s.revision_manual ?? "—";
+      el.stConfirm.textContent = s.qa_confirmadas ?? "—";
+      el.stCorrect.textContent =
+        s.qa_falsos_negativos == null ? "—" : s.qa_falsos_negativos + s.qa_falsos_positivos;
+    } catch (_) {
+      /* el resumen es informativo: si falla, se deja como está */
     }
   }
 
@@ -366,6 +548,9 @@
   el.analyzeBtn.addEventListener("click", analyze);
   el.resetBtn.addEventListener("click", resetInspection);
   el.downloadBtn.addEventListener("click", downloadJson);
+  el.qaConfirmBtn.addEventListener("click", () => sendQa(true));
+  el.qaCorrectBtn.addEventListener("click", () => sendQa(false));
+  el.refreshStatsBtn.addEventListener("click", loadStats);
 
   window.addEventListener("resize", () => {
     if (state.result) drawDetections(state.result);

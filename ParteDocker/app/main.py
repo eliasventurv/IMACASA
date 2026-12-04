@@ -6,7 +6,8 @@ Endpoints requeridos:
 - POST /predict (con auth, multipart/form-data, campo file)
 
 Extras de demo/monitoreo:
-- GET /stats   (con auth)
+- GET /stats     (con auth)
+- POST /feedback (con auth): QA confirma o corrige el veredicto
 - GET /        (interfaz mínima)
 """
 
@@ -26,7 +27,13 @@ from app import monitoring
 from app.auth import require_basic_auth
 from app.config import settings
 from app.inference.service import ModelService
-from app.schemas import HealthResponse, InfoResponse, PredictResponse
+from app.schemas import (
+    FeedbackRequest,
+    FeedbackResponse,
+    HealthResponse,
+    InfoResponse,
+    PredictResponse,
+)
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -94,6 +101,7 @@ def info(
         base_model=metadata["base_model"],
         data_version=metadata["data_version"],
         conf_threshold=metadata["conf_threshold"],
+        review_threshold=settings.review_threshold,
         trained_on=metadata.get("trained_on"),
         timestamp=datetime.now(UTC).isoformat(),
     )
@@ -142,6 +150,29 @@ async def predict(
     return result
 
 
+@app.post("/feedback", response_model=FeedbackResponse)
+def feedback(
+    request: Request,
+    body: FeedbackRequest,
+    _: str = Depends(require_basic_auth),
+) -> FeedbackResponse:
+    """QA confirma o corrige el veredicto: humano en el bucle y etiquetas para reentrenar."""
+    try:
+        agreement = monitoring.log_feedback(
+            body.model_dump(), _service(request).metadata, settings.feedback_log_path
+        )
+    except OSError as exc:
+        logger.exception("No se pudo guardar el feedback")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="No se pudo guardar la decisión de QA",
+        ) from exc
+    return FeedbackResponse(status="ok", agreement=agreement)
+
+
 @app.get("/stats")
 def stats(_: str = Depends(require_basic_auth)) -> dict:
-    return monitoring.summary(settings.log_path)
+    return {
+        **monitoring.summary(settings.log_path),
+        **monitoring.feedback_summary(settings.feedback_log_path),
+    }

@@ -51,6 +51,8 @@ class Settings:
 
     # Log de predicciones para trazabilidad y monitoreo.
     log_path: str = _get_env("LOG_PATH", "logs/predictions.jsonl")
+    # Decisiones de QA (confirmar/corregir): son las etiquetas del próximo reentrenamiento.
+    feedback_log_path: str = _get_env("FEEDBACK_LOG_PATH", "logs/feedback.jsonl")
 
     # Zona gris: un OK con score máximo >= este valor se marca para revisión manual
     # en el log y en /stats (no cambia el veredicto ni el contrato de /predict).

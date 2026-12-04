@@ -165,5 +165,46 @@ def test_stats_acumula_predicciones(client, auth):
         "avg_confidence",
         "avg_inference_ms",
         "last_timestamp",
+        "qa_confirmadas",
+        "qa_falsos_negativos",
+        "qa_falsos_positivos",
     }
     assert data["total"] >= 2
+
+
+def test_info_expone_umbral_de_revision(client, auth):
+    data = client.get("/info", auth=auth).json()
+    assert data["review_threshold"] == 0.2
+
+
+def test_feedback_requiere_auth(client):
+    body = {"model_verdict": "OK", "qa_decision": "OK"}
+    assert client.post("/feedback", json=body).status_code == 401
+
+
+def test_feedback_valida_el_cuerpo(client, auth):
+    body = {"model_verdict": "QUIZAS", "qa_decision": "OK"}
+    assert client.post("/feedback", json=body, auth=auth).status_code == 422
+
+
+def test_feedback_cuenta_confirmaciones_y_correcciones(client, auth):
+    antes = client.get("/stats", auth=auth).json()
+    sha = "a" * 64
+    respuestas = [
+        client.post(
+            "/feedback",
+            json={"image_sha256": sha, "model_verdict": "DEFECTO", "qa_decision": "DEFECTO"},
+            auth=auth,
+        ),
+        client.post(
+            "/feedback",
+            json={"model_verdict": "OK", "qa_decision": "DEFECTO", "max_score": 0.3},
+            auth=auth,
+        ),
+    ]
+    assert [r.status_code for r in respuestas] == [200, 200]
+    assert [r.json()["agreement"] for r in respuestas] == [True, False]
+
+    despues = client.get("/stats", auth=auth).json()
+    assert despues["qa_confirmadas"] == antes["qa_confirmadas"] + 1
+    assert despues["qa_falsos_negativos"] == antes["qa_falsos_negativos"] + 1

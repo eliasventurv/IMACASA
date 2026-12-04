@@ -28,6 +28,7 @@ os.environ.update(
         "MODEL_PATH": str(MODEL_PATH),
         "MODEL_CONFIG_PATH": str(CONFIG_PATH),
         "LOG_PATH": str(BASE_DIR / "logs" / "test_predictions.jsonl"),
+        "FEEDBACK_LOG_PATH": str(BASE_DIR / "logs" / "test_feedback.jsonl"),
     }
 )
 

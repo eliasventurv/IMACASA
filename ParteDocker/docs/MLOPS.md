@@ -109,6 +109,11 @@ Cada predicción se agrega a `logs/predictions.jsonl`:
  "conf_threshold":0.45,"image_sha256":"…","max_score":0.8262,"revision_manual":false}
 ```
 
+La interfaz tiene botones **Confirmar / Corregir**: QA registra su decisión con
+`POST /feedback`, que se guarda en `logs/feedback.jsonl` con el hash de la foto y la versión del
+modelo. Las correcciones son las etiquetas del próximo reentrenamiento, y su tasa es la
+señal más directa de degradación.
+
 `GET /stats` (con auth) devuelve totales, OK/DEFECTO, **piezas enviadas a revisión
 manual**, confianza media, latencia media y último timestamp.
 
@@ -128,6 +133,7 @@ entre `REVIEW_THRESHOLD` (0.20) y el umbral (0.45), el log la marca con
 | Tasa de DEFECTO | Cambio > 2× vs. línea base | Revisar cámara, iluminación o modelo |
 | Confianza media | Caída sostenida | Posible drift de dominio |
 | Revisión manual | > 5 % de las piezas | El modelo duda más de lo normal: auditar |
+| Correcciones de QA | > 10 % de las decisiones | Posible degradación: revisar las fotos corregidas y abrir reentrenamiento |
 | Errores 5xx | > 1 % | Revisar logs del contenedor |
 
 ### Deriva (drift)

@@ -42,8 +42,28 @@ class InfoResponse(BaseModel):
     base_model: str
     data_version: str
     conf_threshold: float
+    review_threshold: float
     trained_on: str | None = None
     timestamp: str
+
+
+class FeedbackRequest(BaseModel):
+    """Decisión de QA sobre una pieza ya analizada (humano en el bucle)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    image_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    model_verdict: Literal["OK", "DEFECTO"]
+    qa_decision: Literal["OK", "DEFECTO"]
+    max_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    comment: str | None = Field(default=None, max_length=300)
+
+
+class FeedbackResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["ok"]
+    agreement: bool
 
 
 class HealthResponse(BaseModel):

@@ -4,6 +4,21 @@ Entrega final del reto IMACASA (Ingeniería de la IA). Es un servicio de inferen
 la foto de un machete y responde **OK / DEFECTO** junto con las cajas de los remaches mal prensados
 (**modo b**). Incluye además el plan para llevarlo a planta.
 
+## 🌐 Servicio en vivo (túnel)
+
+**URL pública fija (ngrok):** https://boil-confiding-default.ngrok-free.dev
+
+```bash
+curl -i https://boil-confiding-default.ngrok-free.dev/health                     # 200 {"status":"ok"}
+curl -i https://boil-confiding-default.ngrok-free.dev/info                       # 401 sin credenciales
+curl -i -u <usuario>:<contraseña> https://boil-confiding-default.ngrok-free.dev/info   # 200 + JSON
+curl -i -u <usuario>:<contraseña> -F "file=@ParteDocker/samples/defecto_remache_mal_prensado.jpg" \
+     https://boil-confiding-default.ngrok-free.dev/predict                        # 200 + DEFECTO
+```
+
+Interfaz para IMACASA: abrir la misma URL en el navegador. Las credenciales están en la portada del
+informe (no se publican en el repositorio).
+
 | Qué | Dónde |
 |---|---|
 | **Servicio (API + interfaz + Docker)**: lo que se prueba en vivo | [`ParteDocker/`](ParteDocker/README.md) |
@@ -27,8 +42,8 @@ docker compose up --build -d
 curl http://localhost:8000/health        # {"status":"ok"}
 ```
 
-Para la presentación se expone con una URL fija: `.\scripts\tunnel.ps1 -NgrokUrl https://<dominio>.ngrok-free.app`.
-La URL y las credenciales se entregan en la portada del informe, no en este repositorio.
+Para la presentación se expone con una URL fija: `.\scripts\tunnel.ps1 -NgrokUrl https://boil-confiding-default.ngrok-free.dev`.
+Las credenciales se entregan en la portada del informe, no en este repositorio.
 
 ## Qué hace el modelo (y qué no)
 
